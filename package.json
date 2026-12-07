@@ -14,8 +14,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "openapi:generate": "node scripts/generate-openapi.mjs",
+    "openapi:check": "node scripts/generate-openapi.mjs --check",
+    "scaffold:module": "node scripts/scaffold-module.mjs",
     "harness:check": "node scripts/check-harness.mjs",
-    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run harness:check && pnpm run build"
+    "hooks:install": "git config core.hooksPath .githooks && chmod +x .githooks/pre-commit",
+    "verify": "node scripts/verify-harness.mjs",
+    "verify:json": "node scripts/verify-harness.mjs --json"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",

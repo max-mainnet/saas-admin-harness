@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -e
+
+echo "Running TenantOps pre-commit harness checks..."
+pnpm run typecheck
+pnpm run lint
+pnpm run openapi:check
+pnpm run harness:check

@@ -4,20 +4,44 @@
       "Bash(pnpm run typecheck)",
       "Bash(pnpm run lint)",
       "Bash(pnpm run test)",
+      "Bash(pnpm run openapi:generate)",
+      "Bash(pnpm run openapi:check)",
       "Bash(pnpm run harness:check)",
+      "Bash(pnpm run scaffold:module *)",
       "Bash(pnpm run build)",
       "Bash(pnpm verify)",
+      "Bash(pnpm verify:json)",
       "Bash(pnpm test:e2e)"
     ]
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs');const d=JSON.parse(fs.readFileSync(0,'utf8'));const cmd=d.tool_input?.command||'';if(/(rm\\s+-rf\\s+\\/|git\\s+push\\s+.*--force|git\\s+reset\\s+--hard)/.test(cmd)){console.error('Blocked destructive command by TenantOps PreToolUse guardrail:',cmd);process.exit(2);}\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs');const d=JSON.parse(fs.readFileSync(0,'utf8'));const p=d.tool_input?.file_path||'';if(p.endsWith('public/mockServiceWorker.js')){console.error('Do not manually edit public/mockServiceWorker.js. Regenerate via msw init.');process.exit(2);}\""
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"const fs=require('fs');const d=JSON.parse(fs.readFileSync(0,'utf8'));const p=d.tool_input?.file_path||'';if(/\\.(ts|tsx)$/.test(p)){const {execSync}=require('child_process');execSync('pnpm exec eslint --max-warnings=0 '+JSON.stringify(p),{stdio:'inherit'});}\""
+            "command": "node -e \"const fs=require('fs');const d=JSON.parse(fs.readFileSync(0,'utf8'));const p=d.tool_input?.file_path||'';if(/\\.(ts|tsx)$/.test(p)){const {execSync}=require('child_process');execSync('pnpm exec eslint --max-warnings=0 '+JSON.stringify(p),{stdio:'inherit'});}if(p.includes('/src/contracts/')||p.includes('/src/mocks/handlers.ts')){console.error('[Harness Reminder] Contract or MSW handler changed — remember to sync scripts/generate-openapi.mjs and run pnpm run openapi:generate.');}\""
           }
         ]
       }

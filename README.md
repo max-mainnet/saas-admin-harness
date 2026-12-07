@@ -14,23 +14,28 @@ pnpm dev
 
 Open `http://localhost:5173`. MSW v2 intercepts `/api/v1/*` requests in the browser with seed data persisted in `localStorage`. Use the **Mock Controls** bar in the top header to test latency, simulate 500 errors, or reset seed data.
 
-## Verification Pipeline (Single Golden Command)
+## Verification Pipeline (6-Gate Harness)
 
 ```bash
-pnpm verify
+pnpm verify        # Human-readable summary across all 6 gates
+pnpm verify:json   # Structured JSON report for Claude Code / Codex / CI loops
 ```
 
-Runs all 5 deterministic gates in sequence:
+Runs all 6 deterministic gates in sequence:
 1. `typecheck` — `tsc -b --noEmit` (`strict: true`, `noUncheckedIndexedAccess: true`)
 2. `lint` — ESLint with architectural boundary rules (no domain imports in `components/`, no cross-feature imports, no raw `fetch` in UI)
-3. `test` — Vitest + React Testing Library + MSW v2 integration tests covering CRUD & form validation for both modules
-4. `harness:check` — Validates `AGENTS.md` / `CLAUDE.md` sync, progressive-disclosure line budget, skills, docs, and feature-slice completeness
-5. `build` — Production Vite build
+3. `test` — Vitest + React Testing Library + MSW v2 integration tests (5 suites / 8 tests covering Auth, Profile, Workspaces, Members, Bulk Ops, i18n)
+4. `openapi:check` — Verifies `docs/openapi.json` (OpenAPI 3.1) matches every `/api/v1/*` MSW route with zero drift
+5. `harness:check` — Enforces 7 mechanical invariants (AGENTS/CLAUDE sync, <=120-line context budget, valid doc pointers, feature-slice completeness + ESLint isolation parity, zero `@ts-ignore`/`any`/`eslint-disable` escape hatches, valid skill frontmatter, EN/ZH i18n key parity)
+6. `build` — Production Vite build
 
-Optional Playwright E2E smoke test (after `pnpm exec playwright install chromium`):
-```bash
-pnpm test:e2e
-```
+Other harness commands:
+- `pnpm run scaffold:module <singular> <plural>` — Deterministic CRUD module generator (supports `--dry-run`)
+- `pnpm run openapi:generate` — Regenerate `docs/openapi.json`
+- `pnpm run hooks:install` — Enable native `.githooks/pre-commit`
+- `pnpm test:e2e` — Playwright E2E smoke test
+
+See [docs/harness-engineering.md](docs/harness-engineering.md) for the full architecture diagram and guardrail matrix.
 
 ## Implemented Business Modules
 
