@@ -17,9 +17,10 @@ Reference implementation: `src/features/workspaces/`.
    - `<Singular>FormModal.tsx`: React Hook Form + `zodResolver` inside `FormModal`.
    - `<Plural>Page.tsx`: compose `FilterBar`, `DataTable`, `StatusBadge`, `ConfirmDialog`, and `useToast`.
    - `<Plural>Page.test.tsx`: integration test verifying list/filter + create/edit/delete via MSW.
-4. **Routing & Navigation**
+4. **Routing, Navigation & i18n**
    - Add `<Route path="/<plural>" element={<PluralPage />} />` in `src/App.tsx`.
    - Add navigation entry in `src/components/layout/AppShell.tsx`.
+   - Add matching English and Chinese translation keys in `src/i18n/locales/en.ts` and `src/i18n/locales/zh.ts`.
 5. **Architectural Guardrail**
    - Add a `no-restricted-imports` block for `src/features/<plural>/**` in `eslint.config.js`.
 6. **Verify**

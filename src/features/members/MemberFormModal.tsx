@@ -8,6 +8,7 @@ import {
   type Member,
 } from '@/contracts/member';
 import type { Workspace } from '@/contracts/workspace';
+import { useI18n } from '@/i18n/I18nProvider';
 
 export interface MemberFormModalProps {
   open: boolean;
@@ -28,6 +29,7 @@ export function MemberFormModal({
   onClose,
   onSubmit,
 }: MemberFormModalProps) {
+  const { t } = useI18n();
   const {
     register,
     handleSubmit,
@@ -68,13 +70,9 @@ export function MemberFormModal({
   return (
     <FormModal
       open={open}
-      title={member ? 'Edit Member' : 'Invite Member'}
-      description={
-        member
-          ? 'Update workspace assignment, role, or account status.'
-          : 'Add a new user to a tenant workspace.'
-      }
-      submitLabel={member ? 'Save Changes' : 'Invite Member'}
+      title={member ? t('members.editTitle') : t('members.createTitle')}
+      description={member ? t('members.editDesc') : t('members.createDesc')}
+      submitLabel={member ? t('common.saveChanges') : t('members.createTitle')}
       isSubmitting={isSubmitting}
       errorMessage={errorMessage}
       onClose={onClose}
@@ -86,7 +84,7 @@ export function MemberFormModal({
             htmlFor="member-name"
             className="block text-sm font-medium text-slate-700"
           >
-            Full Name
+            {t('members.fieldName')}
           </label>
           <input
             id="member-name"
@@ -105,7 +103,7 @@ export function MemberFormModal({
             htmlFor="member-email"
             className="block text-sm font-medium text-slate-700"
           >
-            Email Address
+            {t('members.fieldEmail')}
           </label>
           <input
             id="member-email"
@@ -124,14 +122,14 @@ export function MemberFormModal({
             htmlFor="member-workspace"
             className="block text-sm font-medium text-slate-700"
           >
-            Workspace
+            {t('members.fieldWorkspace')}
           </label>
           <select
             id="member-workspace"
             {...register('workspaceId')}
             className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-slate-400 focus:outline-none"
           >
-            <option value="">Select a workspace</option>
+            <option value="">{t('members.fieldWorkspacePlaceholder')}</option>
             {workspaces.map((ws) => (
               <option key={ws.id} value={ws.id}>
                 {ws.name}
@@ -150,16 +148,16 @@ export function MemberFormModal({
             htmlFor="member-role"
             className="block text-sm font-medium text-slate-700"
           >
-            Role
+            {t('members.fieldRole')}
           </label>
           <select
             id="member-role"
             {...register('role')}
             className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-slate-400 focus:outline-none"
           >
-            <option value="owner">Owner</option>
-            <option value="admin">Admin</option>
-            <option value="member">Member</option>
+            <option value="owner">{t('members.role.owner')}</option>
+            <option value="admin">{t('members.role.admin')}</option>
+            <option value="member">{t('members.role.member')}</option>
           </select>
         </div>
 
@@ -168,16 +166,16 @@ export function MemberFormModal({
             htmlFor="member-status"
             className="block text-sm font-medium text-slate-700"
           >
-            Status
+            {t('members.fieldStatus')}
           </label>
           <select
             id="member-status"
             {...register('status')}
             className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-slate-400 focus:outline-none"
           >
-            <option value="active">Active</option>
-            <option value="invited">Invited</option>
-            <option value="disabled">Disabled</option>
+            <option value="active">{t('members.status.active')}</option>
+            <option value="invited">{t('members.status.invited')}</option>
+            <option value="disabled">{t('members.status.disabled')}</option>
           </select>
         </div>
       </div>

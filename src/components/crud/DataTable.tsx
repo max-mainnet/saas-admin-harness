@@ -9,6 +9,7 @@ import {
   Inbox,
 } from 'lucide-react';
 import type { PaginationMeta, SortOrder } from '@/contracts/common';
+import { useI18n } from '@/i18n/I18nProvider';
 
 export interface DataTableColumn<T> {
   key: string;
@@ -44,9 +45,11 @@ export function DataTable<T extends { id: string }>({
   sortOrder,
   onSortChange,
   onPageChange,
-  emptyTitle = 'No records found',
-  emptyDescription = 'Try adjusting your search or filter criteria.',
+  emptyTitle,
+  emptyDescription,
 }: DataTableProps<T>) {
+  const { t } = useI18n();
+
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
       <div className="overflow-x-auto">
@@ -107,7 +110,7 @@ export function DataTable<T extends { id: string }>({
                   <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
                     <AlertCircle className="h-8 w-8 text-rose-500" />
                     <p className="font-medium text-slate-900">
-                      Failed to load data
+                      {t('common.failedToLoad')}
                     </p>
                     <p className="text-sm text-slate-500">{error.message}</p>
                     {onRetry && (
@@ -116,7 +119,7 @@ export function DataTable<T extends { id: string }>({
                         onClick={onRetry}
                         className="mt-2 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                       >
-                        Retry
+                        {t('common.retry')}
                       </button>
                     )}
                   </div>
@@ -127,8 +130,12 @@ export function DataTable<T extends { id: string }>({
                 <td colSpan={columns.length} className="px-6 py-12 text-center">
                   <div className="mx-auto flex max-w-sm flex-col items-center gap-1.5">
                     <Inbox className="h-8 w-8 text-slate-300" />
-                    <p className="font-medium text-slate-800">{emptyTitle}</p>
-                    <p className="text-sm text-slate-500">{emptyDescription}</p>
+                    <p className="font-medium text-slate-800">
+                      {emptyTitle ?? t('common.noRecords')}
+                    </p>
+                    <p className="text-sm text-slate-500">
+                      {emptyDescription ?? t('common.noRecordsDesc')}
+                    </p>
                   </div>
                 </td>
               </tr>
@@ -155,9 +162,11 @@ export function DataTable<T extends { id: string }>({
       {meta && (
         <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-600">
           <div>
-            Showing page <span className="font-medium text-slate-900">{meta.page}</span> of{' '}
-            <span className="font-medium text-slate-900">{meta.totalPages}</span> ({meta.total}{' '}
-            total)
+            {t('common.pagination', {
+              page: meta.page,
+              totalPages: meta.totalPages,
+              total: meta.total,
+            })}
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -167,7 +176,7 @@ export function DataTable<T extends { id: string }>({
               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-              Prev
+              {t('common.prev')}
             </button>
             <button
               type="button"
@@ -175,7 +184,7 @@ export function DataTable<T extends { id: string }>({
               onClick={() => onPageChange?.(meta.page + 1)}
               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
             >
-              Next
+              {t('common.next')}
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>

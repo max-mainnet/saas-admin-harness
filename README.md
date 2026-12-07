@@ -37,6 +37,11 @@ pnpm test:e2e
 Both modules share generic CRUD primitives in `src/components/crud/`:
 `DataTable<T>`, `FilterBar`, `FormModal`, `ConfirmDialog`, `StatusBadge`, and `ToastProvider`.
 
+## Internationalization (i18n: EN / 中文)
+
+- Type-safe bilingual dictionaries in `src/i18n/locales/en.ts` and `src/i18n/locales/zh.ts` with `localStorage` persistence and an `EN / 中文` switcher in the top header.
+- Key parity between `en.ts` and `zh.ts` is enforced both at compile time (`TranslationDict`) and mechanically in `pnpm run harness:check`.
+
 ## Fast Frontend–Backend Collaboration
 
 - **Single Contract Source (`src/contracts/`)**: Zod schemas define entities, create/update inputs, list queries, and paginated envelopes.

@@ -34,6 +34,7 @@ Other useful commands:
 4. **Domain-Agnostic Shared Components**: `src/components/` MUST NOT import from `src/features/` (enforced by ESLint).
 5. **Single Mock Source of Truth**: Browser dev mocks and Vitest tests share `src/mocks/handlers.ts` + `src/mocks/db.ts`. Never create parallel mock implementations in test files unless testing an edge-case override via `server.use(...)`.
 6. **Complete Feature Slice**: Every feature under `src/features/<name>/` MUST contain `api.ts`, `hooks.ts`, `<Name>FormModal.tsx`, `<Name>Page.tsx`, and `<Name>Page.test.tsx` (enforced by `pnpm run harness:check`).
+7. **Bilingual i18n Parity**: All user-facing copy MUST use `useI18n().t(...)` with matching keys in `src/i18n/locales/en.ts` and `src/i18n/locales/zh.ts` (enforced by TypeScript and `pnpm run harness:check`).
 
 ## Progressive Disclosure Docs (Read on Demand)
 

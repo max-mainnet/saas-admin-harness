@@ -1,5 +1,6 @@
 import { useEffect, type FormEventHandler, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 export interface FormModalProps {
   open: boolean;
@@ -18,14 +19,16 @@ export function FormModal({
   open,
   title,
   description,
-  submitLabel = 'Save',
-  cancelLabel = 'Cancel',
+  submitLabel,
+  cancelLabel,
   isSubmitting = false,
   errorMessage,
   onSubmit,
   onClose,
   children,
 }: FormModalProps) {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -90,14 +93,14 @@ export function FormModal({
               disabled={isSubmitting}
               className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
-              {cancelLabel}
+              {cancelLabel ?? t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
             >
-              {isSubmitting ? 'Saving...' : submitLabel}
+              {isSubmitting ? t('common.saving') : (submitLabel ?? t('common.save'))}
             </button>
           </div>
         </form>

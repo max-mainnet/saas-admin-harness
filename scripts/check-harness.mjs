@@ -96,6 +96,26 @@ if (fs.existsSync(claudeSettingsPath)) {
   }
 }
 
+// 6. Verify i18n locale dictionaries exist and share identical keys
+const enLocalePath = path.join(root, 'src/i18n/locales/en.ts');
+const zhLocalePath = path.join(root, 'src/i18n/locales/zh.ts');
+if (!fs.existsSync(enLocalePath) || !fs.existsSync(zhLocalePath)) {
+  errors.push('Missing i18n locale files: src/i18n/locales/en.ts and zh.ts are required.');
+} else {
+  const extractKeys = (content) =>
+    [...content.matchAll(/^\s*'([^']+)':/gm)].map((m) => m[1]).sort();
+  const enKeys = extractKeys(fs.readFileSync(enLocalePath, 'utf8'));
+  const zhKeys = extractKeys(fs.readFileSync(zhLocalePath, 'utf8'));
+  const missingInZh = enKeys.filter((k) => !zhKeys.includes(k));
+  const extraInZh = zhKeys.filter((k) => !enKeys.includes(k));
+  if (missingInZh.length > 0) {
+    errors.push(`i18n keys missing in zh.ts: ${missingInZh.join(', ')}`);
+  }
+  if (extraInZh.length > 0) {
+    errors.push(`Extra i18n keys in zh.ts not in en.ts: ${extraInZh.join(', ')}`);
+  }
+}
+
 if (errors.length > 0) {
   console.error('❌ Harness check failed:');
   for (const err of errors) {

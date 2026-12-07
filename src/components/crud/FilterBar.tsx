@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { RotateCcw, Search } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 export interface SelectFilterOption {
   label: string;
@@ -26,13 +27,16 @@ export interface FilterBarProps {
 
 export function FilterBar({
   search,
-  searchPlaceholder = 'Search...',
+  searchPlaceholder,
   onSearchChange,
   filters = [],
   hasActiveFilters = false,
   onReset,
   actions,
 }: FilterBarProps) {
+  const { t } = useI18n();
+  const placeholder = searchPlaceholder ?? t('common.search');
+
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-1 flex-wrap items-center gap-2.5">
@@ -42,8 +46,8 @@ export function FilterBar({
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
+            placeholder={placeholder}
+            aria-label={placeholder}
             className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:bg-white focus:outline-none"
           />
         </div>
@@ -56,7 +60,7 @@ export function FilterBar({
             onChange={(e) => filter.onChange(e.target.value)}
             className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-slate-400 focus:outline-none"
           >
-            <option value="">All {filter.label}</option>
+            <option value="">{t('common.allPrefix', { label: filter.label })}</option>
             {filter.options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -72,7 +76,7 @@ export function FilterBar({
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset
+            {t('common.reset')}
           </button>
         )}
       </div>

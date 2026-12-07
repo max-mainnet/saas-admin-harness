@@ -13,6 +13,7 @@ import type {
   MemberSortField,
   MemberStatus,
 } from '@/contracts/member';
+import { useI18n } from '@/i18n/I18nProvider';
 import {
   useCreateMemberMutation,
   useDeleteMemberMutation,
@@ -36,6 +37,7 @@ const STATUS_TONE: Record<MemberStatus, BadgeTone> = {
 
 export function MembersPage() {
   const { notify } = useToast();
+  const { t } = useI18n();
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -96,10 +98,10 @@ export function MembersPage() {
     try {
       if (editing) {
         await updateMutation.mutateAsync({ id: editing.id, input: values });
-        notify(`Updated member "${values.name}"`);
+        notify(t('members.toastUpdated', { name: values.name }));
       } else {
         await createMutation.mutateAsync(values);
-        notify(`Invited member "${values.name}"`);
+        notify(t('members.toastCreated', { name: values.name }));
       }
       setModalOpen(false);
       setEditing(null);
@@ -114,7 +116,7 @@ export function MembersPage() {
     if (!deleting) return;
     try {
       await deleteMutation.mutateAsync(deleting.id);
-      notify(`Removed member "${deleting.name}"`);
+      notify(t('members.toastDeleted', { name: deleting.name }));
       setDeleting(null);
     } catch (err) {
       notify(
@@ -128,7 +130,7 @@ export function MembersPage() {
     () => [
       {
         key: 'name',
-        header: 'Member',
+        header: t('members.colMember'),
         sortKey: 'name',
         render: (row) => (
           <div>
@@ -139,29 +141,35 @@ export function MembersPage() {
       },
       {
         key: 'workspaceName',
-        header: 'Workspace',
+        header: t('members.colWorkspace'),
         render: (row) => (
           <span className="font-medium text-slate-700">{row.workspaceName}</span>
         ),
       },
       {
         key: 'role',
-        header: 'Role',
+        header: t('members.colRole'),
         sortKey: 'role',
         render: (row) => (
-          <StatusBadge label={row.role} tone={ROLE_TONE[row.role]} />
+          <StatusBadge
+            label={t(`members.role.${row.role}`)}
+            tone={ROLE_TONE[row.role]}
+          />
         ),
       },
       {
         key: 'status',
-        header: 'Status',
+        header: t('members.colStatus'),
         render: (row) => (
-          <StatusBadge label={row.status} tone={STATUS_TONE[row.status]} />
+          <StatusBadge
+            label={t(`members.status.${row.status}`)}
+            tone={STATUS_TONE[row.status]}
+          />
         ),
       },
       {
         key: 'actions',
-        header: 'Actions',
+        header: t('common.actions'),
         align: 'right',
         render: (row) => (
           <div className="inline-flex items-center gap-1">
@@ -185,7 +193,7 @@ export function MembersPage() {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   const hasActiveFilters = Boolean(search || workspaceId || role || status);
@@ -194,16 +202,14 @@ export function MembersPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Members
+          {t('members.title')}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Manage user access, roles, and workspace memberships across tenants.
-        </p>
+        <p className="mt-1 text-sm text-slate-500">{t('members.description')}</p>
       </div>
 
       <FilterBar
         search={search}
-        searchPlaceholder="Search by name, email, or workspace..."
+        searchPlaceholder={t('members.searchPlaceholder')}
         onSearchChange={(val) => {
           setSearch(val);
           setPage(1);
@@ -211,7 +217,7 @@ export function MembersPage() {
         filters={[
           {
             id: 'workspace',
-            label: 'Workspaces',
+            label: t('members.filterWorkspaces'),
             value: workspaceId,
             options: workspaces.map((ws) => ({ label: ws.name, value: ws.id })),
             onChange: (val) => {
@@ -221,12 +227,12 @@ export function MembersPage() {
           },
           {
             id: 'role',
-            label: 'Roles',
+            label: t('members.filterRoles'),
             value: role,
             options: [
-              { label: 'Owner', value: 'owner' },
-              { label: 'Admin', value: 'admin' },
-              { label: 'Member', value: 'member' },
+              { label: t('members.role.owner'), value: 'owner' },
+              { label: t('members.role.admin'), value: 'admin' },
+              { label: t('members.role.member'), value: 'member' },
             ],
             onChange: (val) => {
               setRole(val as MemberRole | '');
@@ -235,12 +241,12 @@ export function MembersPage() {
           },
           {
             id: 'status',
-            label: 'Statuses',
+            label: t('members.filterStatuses'),
             value: status,
             options: [
-              { label: 'Active', value: 'active' },
-              { label: 'Invited', value: 'invited' },
-              { label: 'Disabled', value: 'disabled' },
+              { label: t('members.status.active'), value: 'active' },
+              { label: t('members.status.invited'), value: 'invited' },
+              { label: t('members.status.disabled'), value: 'disabled' },
             ],
             onChange: (val) => {
               setStatus(val as MemberStatus | '');
@@ -263,7 +269,7 @@ export function MembersPage() {
             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800"
           >
             <Plus className="h-4 w-4" />
-            Invite Member
+            {t('members.newButton')}
           </button>
         }
       />
@@ -279,8 +285,8 @@ export function MembersPage() {
         sortOrder={sortOrder}
         onSortChange={handleSortChange}
         onPageChange={setPage}
-        emptyTitle="No members found"
-        emptyDescription="Invite a new member or clear your current filters."
+        emptyTitle={t('members.emptyTitle')}
+        emptyDescription={t('members.emptyDesc')}
       />
 
       <MemberFormModal
@@ -298,13 +304,17 @@ export function MembersPage() {
 
       <ConfirmDialog
         open={Boolean(deleting)}
-        title="Remove member"
+        title={t('members.deleteTitle')}
         description={
           deleting
-            ? `Are you sure you want to remove "${deleting.name}" (${deleting.email}) from ${deleting.workspaceName}?`
+            ? t('members.deleteConfirm', {
+                name: deleting.name,
+                email: deleting.email,
+                workspaceName: deleting.workspaceName,
+              })
             : ''
         }
-        confirmLabel="Remove Member"
+        confirmLabel={t('members.deleteButton')}
         isLoading={deleteMutation.isPending}
         onConfirm={handleConfirmDelete}
         onClose={() => setDeleting(null)}

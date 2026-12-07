@@ -13,6 +13,7 @@ import type {
   WorkspaceSortField,
   WorkspaceStatus,
 } from '@/contracts/workspace';
+import { useI18n } from '@/i18n/I18nProvider';
 import {
   useCreateWorkspaceMutation,
   useDeleteWorkspaceMutation,
@@ -35,6 +36,7 @@ const PLAN_TONE: Record<WorkspacePlan, BadgeTone> = {
 
 export function WorkspacesPage() {
   const { notify } = useToast();
+  const { t } = useI18n();
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -90,10 +92,10 @@ export function WorkspacesPage() {
     try {
       if (editing) {
         await updateMutation.mutateAsync({ id: editing.id, input: values });
-        notify(`Updated workspace "${values.name}"`);
+        notify(t('workspaces.toastUpdated', { name: values.name }));
       } else {
         await createMutation.mutateAsync(values);
-        notify(`Created workspace "${values.name}"`);
+        notify(t('workspaces.toastCreated', { name: values.name }));
       }
       setModalOpen(false);
       setEditing(null);
@@ -108,7 +110,7 @@ export function WorkspacesPage() {
     if (!deleting) return;
     try {
       await deleteMutation.mutateAsync(deleting.id);
-      notify(`Deleted workspace "${deleting.name}"`);
+      notify(t('workspaces.toastDeleted', { name: deleting.name }));
       setDeleting(null);
     } catch (err) {
       notify(
@@ -122,7 +124,7 @@ export function WorkspacesPage() {
     () => [
       {
         key: 'name',
-        header: 'Workspace',
+        header: t('workspaces.colWorkspace'),
         sortKey: 'name',
         render: (row) => (
           <div>
@@ -133,33 +135,41 @@ export function WorkspacesPage() {
       },
       {
         key: 'plan',
-        header: 'Plan',
+        header: t('workspaces.colPlan'),
         sortKey: 'plan',
         render: (row) => (
-          <StatusBadge label={row.plan} tone={PLAN_TONE[row.plan]} />
+          <StatusBadge
+            label={t(`workspaces.plan.${row.plan}`)}
+            tone={PLAN_TONE[row.plan]}
+          />
         ),
       },
       {
         key: 'status',
-        header: 'Status',
+        header: t('workspaces.colStatus'),
         render: (row) => (
-          <StatusBadge label={row.status} tone={STATUS_TONE[row.status]} />
+          <StatusBadge
+            label={t(`workspaces.status.${row.status}`)}
+            tone={STATUS_TONE[row.status]}
+          />
         ),
       },
       {
         key: 'seatLimit',
-        header: 'Seats',
+        header: t('workspaces.colSeats'),
         sortKey: 'seatLimit',
         render: (row) => <span className="tabular-nums">{row.seatLimit}</span>,
       },
       {
         key: 'ownerEmail',
-        header: 'Owner',
-        render: (row) => <span className="text-slate-600">{row.ownerEmail}</span>,
+        header: t('workspaces.colOwner'),
+        render: (row) => (
+          <span className="text-slate-600">{row.ownerEmail}</span>
+        ),
       },
       {
         key: 'actions',
-        header: 'Actions',
+        header: t('common.actions'),
         align: 'right',
         render: (row) => (
           <div className="inline-flex items-center gap-1">
@@ -183,7 +193,7 @@ export function WorkspacesPage() {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   const hasActiveFilters = Boolean(search || plan || status);
@@ -192,16 +202,16 @@ export function WorkspacesPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Workspaces
+          {t('workspaces.title')}
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Manage SaaS customer tenants, subscription tiers, and seat quotas.
+          {t('workspaces.description')}
         </p>
       </div>
 
       <FilterBar
         search={search}
-        searchPlaceholder="Search by name, slug, or owner..."
+        searchPlaceholder={t('workspaces.searchPlaceholder')}
         onSearchChange={(val) => {
           setSearch(val);
           setPage(1);
@@ -209,12 +219,12 @@ export function WorkspacesPage() {
         filters={[
           {
             id: 'plan',
-            label: 'Plans',
+            label: t('workspaces.filterPlans'),
             value: plan,
             options: [
-              { label: 'Free', value: 'free' },
-              { label: 'Pro', value: 'pro' },
-              { label: 'Enterprise', value: 'enterprise' },
+              { label: t('workspaces.plan.free'), value: 'free' },
+              { label: t('workspaces.plan.pro'), value: 'pro' },
+              { label: t('workspaces.plan.enterprise'), value: 'enterprise' },
             ],
             onChange: (val) => {
               setPlan(val as WorkspacePlan | '');
@@ -223,12 +233,12 @@ export function WorkspacesPage() {
           },
           {
             id: 'status',
-            label: 'Statuses',
+            label: t('workspaces.filterStatuses'),
             value: status,
             options: [
-              { label: 'Active', value: 'active' },
-              { label: 'Trial', value: 'trial' },
-              { label: 'Suspended', value: 'suspended' },
+              { label: t('workspaces.status.active'), value: 'active' },
+              { label: t('workspaces.status.trial'), value: 'trial' },
+              { label: t('workspaces.status.suspended'), value: 'suspended' },
             ],
             onChange: (val) => {
               setStatus(val as WorkspaceStatus | '');
@@ -250,7 +260,7 @@ export function WorkspacesPage() {
             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800"
           >
             <Plus className="h-4 w-4" />
-            New Workspace
+            {t('workspaces.newButton')}
           </button>
         }
       />
@@ -266,8 +276,8 @@ export function WorkspacesPage() {
         sortOrder={sortOrder}
         onSortChange={handleSortChange}
         onPageChange={setPage}
-        emptyTitle="No workspaces found"
-        emptyDescription="Create a new workspace or clear your current filters."
+        emptyTitle={t('workspaces.emptyTitle')}
+        emptyDescription={t('workspaces.emptyDesc')}
       />
 
       <WorkspaceFormModal
@@ -284,13 +294,11 @@ export function WorkspacesPage() {
 
       <ConfirmDialog
         open={Boolean(deleting)}
-        title="Delete workspace"
+        title={t('workspaces.deleteTitle')}
         description={
-          deleting
-            ? `Are you sure you want to delete "${deleting.name}"? Associated members will also be removed.`
-            : ''
+          deleting ? t('workspaces.deleteConfirm', { name: deleting.name }) : ''
         }
-        confirmLabel="Delete Workspace"
+        confirmLabel={t('workspaces.deleteButton')}
         isLoading={deleteMutation.isPending}
         onConfirm={handleConfirmDelete}
         onClose={() => setDeleting(null)}

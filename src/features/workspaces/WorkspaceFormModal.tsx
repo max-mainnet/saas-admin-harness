@@ -7,6 +7,7 @@ import {
   type CreateWorkspaceInput,
   type Workspace,
 } from '@/contracts/workspace';
+import { useI18n } from '@/i18n/I18nProvider';
 
 export interface WorkspaceFormModalProps {
   open: boolean;
@@ -34,6 +35,7 @@ export function WorkspaceFormModal({
   onClose,
   onSubmit,
 }: WorkspaceFormModalProps) {
+  const { t } = useI18n();
   const {
     register,
     handleSubmit,
@@ -63,13 +65,13 @@ export function WorkspaceFormModal({
   return (
     <FormModal
       open={open}
-      title={workspace ? 'Edit Workspace' : 'Create Workspace'}
+      title={workspace ? t('workspaces.editTitle') : t('workspaces.createTitle')}
       description={
-        workspace
-          ? 'Update tenant plan, seat quota, or status.'
-          : 'Provision a new SaaS tenant workspace.'
+        workspace ? t('workspaces.editDesc') : t('workspaces.createDesc')
       }
-      submitLabel={workspace ? 'Save Changes' : 'Create Workspace'}
+      submitLabel={
+        workspace ? t('common.saveChanges') : t('workspaces.createTitle')
+      }
       isSubmitting={isSubmitting}
       errorMessage={errorMessage}
       onClose={onClose}
@@ -81,7 +83,7 @@ export function WorkspaceFormModal({
             htmlFor="ws-name"
             className="block text-sm font-medium text-slate-700"
           >
-            Workspace Name
+            {t('workspaces.fieldName')}
           </label>
           <input
             id="ws-name"
@@ -100,7 +102,7 @@ export function WorkspaceFormModal({
             htmlFor="ws-slug"
             className="block text-sm font-medium text-slate-700"
           >
-            Slug
+            {t('workspaces.fieldSlug')}
           </label>
           <input
             id="ws-slug"
@@ -119,7 +121,7 @@ export function WorkspaceFormModal({
             htmlFor="ws-seat-limit"
             className="block text-sm font-medium text-slate-700"
           >
-            Seat Limit
+            {t('workspaces.fieldSeatLimit')}
           </label>
           <input
             id="ws-seat-limit"
@@ -140,16 +142,16 @@ export function WorkspaceFormModal({
             htmlFor="ws-plan"
             className="block text-sm font-medium text-slate-700"
           >
-            Plan
+            {t('workspaces.fieldPlan')}
           </label>
           <select
             id="ws-plan"
             {...register('plan')}
             className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-slate-400 focus:outline-none"
           >
-            <option value="free">Free</option>
-            <option value="pro">Pro</option>
-            <option value="enterprise">Enterprise</option>
+            <option value="free">{t('workspaces.plan.free')}</option>
+            <option value="pro">{t('workspaces.plan.pro')}</option>
+            <option value="enterprise">{t('workspaces.plan.enterprise')}</option>
           </select>
         </div>
 
@@ -158,16 +160,16 @@ export function WorkspaceFormModal({
             htmlFor="ws-status"
             className="block text-sm font-medium text-slate-700"
           >
-            Status
+            {t('workspaces.fieldStatus')}
           </label>
           <select
             id="ws-status"
             {...register('status')}
             className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-slate-400 focus:outline-none"
           >
-            <option value="active">Active</option>
-            <option value="trial">Trial</option>
-            <option value="suspended">Suspended</option>
+            <option value="active">{t('workspaces.status.active')}</option>
+            <option value="trial">{t('workspaces.status.trial')}</option>
+            <option value="suspended">{t('workspaces.status.suspended')}</option>
           </select>
         </div>
 
@@ -176,7 +178,7 @@ export function WorkspaceFormModal({
             htmlFor="ws-owner-email"
             className="block text-sm font-medium text-slate-700"
           >
-            Owner Email
+            {t('workspaces.fieldOwnerEmail')}
           </label>
           <input
             id="ws-owner-email"
