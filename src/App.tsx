@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthPage } from '@/auth/AuthPage';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { ProfilePage } from '@/auth/ProfilePage';
 import { ToastProvider } from '@/components/crud/ToastProvider';
 import { AppShell } from '@/components/layout/AppShell';
 import { MembersPage } from '@/features/members/MembersPage';
@@ -77,6 +78,16 @@ function AppRoutes() {
           <RequireAuth>
             <AppShell>
               <MembersPage />
+            </AppShell>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <RequireAuth>
+            <AppShell>
+              <ProfilePage />
             </AppShell>
           </RequireAuth>
         }

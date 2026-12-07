@@ -6,8 +6,24 @@ export const AuthUserSchema = z.object({
   email: z.string().email(),
   role: z.enum(['super_admin', 'admin', 'member']),
   avatarUrl: z.string().url().optional(),
+  title: z.string().max(60).optional(),
+  timezone: z.string().max(60).optional(),
+  bio: z.string().max(240).optional(),
+  provider: z.enum(['email', 'google']).optional(),
 });
 export type AuthUser = z.infer<typeof AuthUserSchema>;
+
+export const UpdateProfileInputSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Display name must be at least 2 characters')
+    .max(60, 'Display name must be at most 60 characters'),
+  title: z.string().trim().max(60, 'Job title must be at most 60 characters'),
+  timezone: z.string().trim().min(1),
+  bio: z.string().trim().max(240, 'Bio must be at most 240 characters'),
+});
+export type UpdateProfileInput = z.infer<typeof UpdateProfileInputSchema>;
 
 export const GoogleLoginInputSchema = z.object({
   email: z.string().trim().email(),

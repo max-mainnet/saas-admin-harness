@@ -8,6 +8,7 @@ import {
   Layers,
   LogOut,
   RotateCcw,
+  UserCircle2,
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
@@ -27,6 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navItems = [
     { to: '/workspaces', label: t('nav.workspaces'), icon: Building2 },
     { to: '/members', label: t('nav.members'), icon: Users },
+    { to: '/profile', label: t('nav.profile'), icon: UserCircle2 },
   ];
 
   const handleToggleLatency = () => {
@@ -91,7 +93,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="space-y-3 border-t border-slate-200 p-4 text-xs text-slate-500">
           {user && (
             <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
-              <div className="flex min-w-0 items-center gap-2">
+              <NavLink
+                to="/profile"
+                className="flex min-w-0 flex-1 items-center gap-2 rounded-md hover:opacity-80"
+              >
                 {user.avatarUrl && (
                   <img
                     src={user.avatarUrl}
@@ -108,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {user.email}
                   </div>
                 </div>
-              </div>
+              </NavLink>
               <button
                 type="button"
                 onClick={() => {

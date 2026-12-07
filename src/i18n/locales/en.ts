@@ -6,6 +6,7 @@ export const en = {
   'app.apiModeLive': 'Live Backend API',
   'nav.workspaces': 'Workspaces',
   'nav.members': 'Members',
+  'nav.profile': 'Profile',
   'mock.controls': 'Mock Controls',
   'mock.latency': 'Latency: {ms}ms',
   'mock.errorOn': '500 Error: ON',
@@ -156,6 +157,23 @@ export const en = {
   'auth.doneTitle': 'Account Ready',
   'auth.doneDesc': 'Your admin workspace account has been created successfully.',
   'auth.enterConsole': 'Enter Console',
+  'profile.title': 'Personal Profile',
+  'profile.description':
+    'Manage your account details, display preferences, and session info.',
+  'profile.accountOverview': 'Account Overview',
+  'profile.providerGoogle': 'Google OAuth',
+  'profile.providerEmail': 'Email & Password',
+  'profile.editSection': 'Profile Information',
+  'profile.fieldName': 'Display Name',
+  'profile.fieldEmail': 'Email Address',
+  'profile.fieldTitle': 'Job Title',
+  'profile.fieldTitlePlaceholder': 'e.g. Platform Operations Lead',
+  'profile.fieldTimezone': 'Timezone',
+  'profile.fieldBio': 'Bio',
+  'profile.fieldBioPlaceholder': 'Brief note about your role or team...',
+  'profile.preferencesSection': 'Language & Preferences',
+  'profile.preferencesDesc': 'Choose your preferred console display language.',
+  'profile.toastSaved': 'Profile updated successfully',
 } as const;
 
 export type TranslationKey = keyof typeof en;

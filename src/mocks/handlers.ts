@@ -4,6 +4,7 @@ import {
   LoginInputSchema,
   RegisterInputSchema,
   SendCodeInputSchema,
+  UpdateProfileInputSchema,
 } from '@/contracts/auth';
 import {
   BulkMemberInputSchema,
@@ -96,6 +97,10 @@ export const handlers = [
         name: formattedName,
         email: parsed.data.email,
         role: 'super_admin' as const,
+        title: 'Platform Operations Lead',
+        timezone: 'Asia/Shanghai',
+        bio: 'Managing multi-tenant SaaS workspaces and customer access.',
+        provider: 'email' as const,
       },
     });
   }),
@@ -124,7 +129,43 @@ export const handlers = [
         email: parsed.data.email,
         role: 'super_admin' as const,
         avatarUrl: parsed.data.avatarUrl,
+        title: 'SaaS Administrator',
+        timezone: 'Asia/Shanghai',
+        bio: 'Signed in via Google Identity Services.',
+        provider: 'google' as const,
       },
+    });
+  }),
+
+  http.patch('/api/v1/auth/profile', async ({ request }) => {
+    const controlErr = await applyMockControls();
+    if (controlErr) return controlErr;
+
+    const raw = (await request.json()) as Record<string, unknown>;
+    const parsed = UpdateProfileInputSchema.safeParse(raw);
+    if (!parsed.success) {
+      return HttpResponse.json(
+        {
+          code: 'VALIDATION_ERROR',
+          message: parsed.error.issues[0]?.message ?? 'Invalid profile payload',
+        },
+        { status: 400 },
+      );
+    }
+
+    return HttpResponse.json({
+      id: typeof raw.id === 'string' ? raw.id : 'usr_admin_01',
+      email: typeof raw.email === 'string' ? raw.email : 'admin@tenantops.io',
+      role:
+        raw.role === 'super_admin' || raw.role === 'admin' || raw.role === 'member'
+          ? raw.role
+          : ('super_admin' as const),
+      avatarUrl: typeof raw.avatarUrl === 'string' ? raw.avatarUrl : undefined,
+      provider:
+        raw.provider === 'google' || raw.provider === 'email'
+          ? raw.provider
+          : ('email' as const),
+      ...parsed.data,
     });
   }),
 

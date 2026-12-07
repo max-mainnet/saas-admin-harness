@@ -9,12 +9,14 @@ import {
 import { apiRequest } from '@/api/client';
 import {
   AuthResponseSchema,
+  AuthUserSchema,
   SendCodeResponseSchema,
   type AuthUser,
   type GoogleLoginInput,
   type LoginInput,
   type RegisterInput,
   type SendCodeResponse,
+  type UpdateProfileInput,
 } from '@/contracts/auth';
 
 const STORAGE_KEY = 'tenantops_auth_v1';
@@ -49,6 +51,7 @@ interface AuthContextValue {
   loginDemo: (provider?: 'demo' | 'google') => Promise<AuthUser>;
   sendCode: (email: string) => Promise<SendCodeResponse>;
   register: (input: RegisterInput) => Promise<AuthUser>;
+  updateProfile: (input: UpdateProfileInput) => Promise<AuthUser>;
   logout: () => void;
 }
 
@@ -136,6 +139,25 @@ export function AuthProvider({
     [persistSession],
   );
 
+  const updateProfile = useCallback(
+    async (input: UpdateProfileInput) => {
+      if (!session) {
+        throw new Error('Not authenticated');
+      }
+      const updatedUser = await apiRequest('/auth/profile', {
+        method: 'PATCH',
+        body: {
+          ...session.user,
+          ...input,
+        },
+        responseSchema: AuthUserSchema,
+      });
+      persistSession({ token: session.token, user: updatedUser });
+      return updatedUser;
+    },
+    [session, persistSession],
+  );
+
   const logout = useCallback(() => {
     persistSession(null);
   }, [persistSession]);
@@ -149,9 +171,19 @@ export function AuthProvider({
       loginDemo,
       sendCode,
       register,
+      updateProfile,
       logout,
     }),
-    [session, login, loginWithGoogle, loginDemo, sendCode, register, logout],
+    [
+      session,
+      login,
+      loginWithGoogle,
+      loginDemo,
+      sendCode,
+      register,
+      updateProfile,
+      logout,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
