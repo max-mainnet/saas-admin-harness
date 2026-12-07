@@ -2,6 +2,9 @@
 
 A React + TypeScript SaaS Admin Console built with **contract-first API design** and **dual-agent Harness Engineering** compatible with both **Claude Code** and **Codex**.
 
+- **Live Demo (Vercel)**: https://saas-admin-harness.vercel.app
+- **Demo Login**: Any valid email + 6+ char password (pre-filled on `/login`), or 3-step registration on `/register` (demo code: `123456`).
+
 ## Quick Start
 
 ```bash

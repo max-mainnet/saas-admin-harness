@@ -1,7 +1,9 @@
 node_modules
 dist
+.vercel
 .env.local
 playwright-report
 test-results
 *.tsbuildinfo
 .DS_Store
+.vercel
