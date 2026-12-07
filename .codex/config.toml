@@ -1,0 +1,6 @@
+# Codex CLI project configuration
+# Codex automatically reads AGENTS.md at the repository root and discovers skills in .agents/skills/.
+
+project_doc_fallback_filenames = ["AGENTS.md", "CLAUDE.md"]
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
