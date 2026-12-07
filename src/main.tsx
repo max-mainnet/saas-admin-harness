@@ -7,10 +7,8 @@ async function enableMockingIfConfigured() {
   if (import.meta.env.VITE_USE_MOCK === 'false') {
     return;
   }
-  const { worker } = await import('./mocks/browser');
-  await worker.start({
-    onUnhandledRequest: 'bypass',
-  });
+  const { startMockWorker } = await import('./mocks/browser');
+  await startMockWorker();
 }
 
 void enableMockingIfConfigured().then(() => {

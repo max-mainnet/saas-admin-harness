@@ -57,29 +57,54 @@ export async function apiRequest<TResponse>(
   const { method = 'GET', query, body, responseSchema, signal } = options;
   const url = buildUrl(path, query);
 
-  const response = await fetch(url, {
-    method,
-    headers: {
-      Accept: 'application/json',
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    signal,
-  });
+  const doFetch = () =>
+    fetch(url, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    });
 
-  const text = await response.text();
+  let response = await doFetch();
+  let text = await response.text();
   let json: unknown = undefined;
-  if (text) {
+
+  const parseJson = (raw: string): { ok: true; value: unknown } | { ok: false } => {
+    if (!raw) return { ok: true, value: undefined };
     try {
-      json = JSON.parse(text);
+      return { ok: true, value: JSON.parse(raw) };
     } catch {
-      throw new ApiRequestError(
-        response.status,
-        'INVALID_JSON',
-        `Expected JSON response from ${method} ${path}`,
-      );
+      return { ok: false };
     }
+  };
+
+  let parsedRaw = parseJson(text);
+
+  // Self-heal if MSW Service Worker was evicted after browser idle (returns SPA HTML instead of JSON)
+  if (
+    !parsedRaw.ok &&
+    typeof window !== 'undefined' &&
+    import.meta.env.VITE_USE_MOCK !== 'false' &&
+    import.meta.env.MODE !== 'test'
+  ) {
+    const { ensureMockWorkerActive } = await import('@/mocks/browser');
+    await ensureMockWorkerActive();
+    response = await doFetch();
+    text = await response.text();
+    parsedRaw = parseJson(text);
   }
+
+  if (!parsedRaw.ok) {
+    throw new ApiRequestError(
+      response.status,
+      'INVALID_JSON',
+      `Expected JSON response from ${method} ${path}`,
+    );
+  }
+  json = parsedRaw.value;
 
   if (!response.ok) {
     const parsedError = ApiErrorSchema.safeParse(json);
