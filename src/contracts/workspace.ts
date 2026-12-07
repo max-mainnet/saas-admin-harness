@@ -73,3 +73,16 @@ export type WorkspaceListQuery = z.input<typeof WorkspaceListQuerySchema>;
 export const WorkspaceListResponseSchema =
   createPaginatedResponseSchema(WorkspaceSchema);
 export type WorkspaceListResponse = z.infer<typeof WorkspaceListResponseSchema>;
+
+export const BulkWorkspaceActionSchema = z.enum([
+  'activate',
+  'suspend',
+  'delete',
+]);
+export type BulkWorkspaceAction = z.infer<typeof BulkWorkspaceActionSchema>;
+
+export const BulkWorkspaceInputSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1),
+  action: BulkWorkspaceActionSchema,
+});
+export type BulkWorkspaceInput = z.infer<typeof BulkWorkspaceInputSchema>;

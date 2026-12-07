@@ -6,11 +6,13 @@ import {
   SendCodeInputSchema,
 } from '@/contracts/auth';
 import {
+  BulkMemberInputSchema,
   CreateMemberInputSchema,
   UpdateMemberInputSchema,
   type Member,
 } from '@/contracts/member';
 import {
+  BulkWorkspaceInputSchema,
   CreateWorkspaceInputSchema,
   UpdateWorkspaceInputSchema,
   type Workspace,
@@ -355,6 +357,45 @@ export const handlers = [
     return HttpResponse.json({ id, deleted: true as const });
   }),
 
+  http.post('/api/v1/workspaces/bulk', async ({ request }) => {
+    const controlErr = await applyMockControls();
+    if (controlErr) return controlErr;
+
+    const raw = await request.json();
+    const parsed = BulkWorkspaceInputSchema.safeParse(raw);
+    if (!parsed.success) {
+      return HttpResponse.json(
+        {
+          code: 'VALIDATION_ERROR',
+          message: parsed.error.issues[0]?.message ?? 'Invalid bulk payload',
+        },
+        { status: 400 },
+      );
+    }
+
+    const idSet = new Set(parsed.data.ids);
+    const existing = mockDb.getWorkspaces();
+    const matched = existing.filter((w) => idSet.has(w.id));
+
+    if (parsed.data.action === 'delete') {
+      mockDb.setWorkspaces(existing.filter((w) => !idSet.has(w.id)));
+      mockDb.setMembers(
+        mockDb.getMembers().filter((m) => !idSet.has(m.workspaceId)),
+      );
+    } else {
+      const nextStatus =
+        parsed.data.action === 'activate' ? 'active' : 'suspended';
+      const now = new Date().toISOString();
+      mockDb.setWorkspaces(
+        existing.map((w) =>
+          idSet.has(w.id) ? { ...w, status: nextStatus, updatedAt: now } : w,
+        ),
+      );
+    }
+
+    return HttpResponse.json({ affectedCount: matched.length });
+  }),
+
   // ===================== MEMBERS =====================
   http.get('/api/v1/members', async ({ request }) => {
     const controlErr = await applyMockControls();
@@ -526,5 +567,40 @@ export const handlers = [
 
     mockDb.setMembers(existing.filter((m) => m.id !== id));
     return HttpResponse.json({ id, deleted: true as const });
+  }),
+
+  http.post('/api/v1/members/bulk', async ({ request }) => {
+    const controlErr = await applyMockControls();
+    if (controlErr) return controlErr;
+
+    const raw = await request.json();
+    const parsed = BulkMemberInputSchema.safeParse(raw);
+    if (!parsed.success) {
+      return HttpResponse.json(
+        {
+          code: 'VALIDATION_ERROR',
+          message: parsed.error.issues[0]?.message ?? 'Invalid bulk payload',
+        },
+        { status: 400 },
+      );
+    }
+
+    const idSet = new Set(parsed.data.ids);
+    const existing = mockDb.getMembers();
+    const matched = existing.filter((m) => idSet.has(m.id));
+
+    if (parsed.data.action === 'delete') {
+      mockDb.setMembers(existing.filter((m) => !idSet.has(m.id)));
+    } else {
+      const nextStatus =
+        parsed.data.action === 'activate' ? 'active' : 'disabled';
+      mockDb.setMembers(
+        existing.map((m) =>
+          idSet.has(m.id) ? { ...m, status: nextStatus } : m,
+        ),
+      );
+    }
+
+    return HttpResponse.json({ affectedCount: matched.length });
   }),
 ];

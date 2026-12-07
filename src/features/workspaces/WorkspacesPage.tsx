@@ -16,6 +16,7 @@ import type {
 } from '@/contracts/workspace';
 import { useI18n } from '@/i18n/I18nProvider';
 import {
+  useBulkWorkspacesMutation,
   useCreateWorkspaceMutation,
   useDeleteWorkspaceMutation,
   useUpdateWorkspaceMutation,
@@ -49,6 +50,8 @@ export function WorkspacesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Workspace | null>(null);
   const [deleting, setDeleting] = useState<Workspace | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const query = useWorkspacesQuery({
@@ -64,6 +67,7 @@ export function WorkspacesPage() {
   const createMutation = useCreateWorkspaceMutation();
   const updateMutation = useUpdateWorkspaceMutation();
   const deleteMutation = useDeleteWorkspaceMutation();
+  const bulkMutation = useBulkWorkspacesMutation();
 
   const handleSortChange = (field: string) => {
     const nextField = field as WorkspaceSortField;
@@ -112,10 +116,43 @@ export function WorkspacesPage() {
     try {
       await deleteMutation.mutateAsync(deleting.id);
       notify(t('workspaces.toastDeleted', { name: deleting.name }));
+      setSelectedIds((prev) => prev.filter((id) => id !== deleting.id));
       setDeleting(null);
     } catch (err) {
       notify(
         err instanceof Error ? err.message : 'Failed to delete workspace.',
+        'error',
+      );
+    }
+  };
+
+  const handleBulkStatus = async (action: 'activate' | 'suspend') => {
+    if (selectedIds.length === 0) return;
+    try {
+      const res = await bulkMutation.mutateAsync({ ids: selectedIds, action });
+      notify(t('common.bulkToastUpdated', { count: res.affectedCount }));
+      setSelectedIds([]);
+    } catch (err) {
+      notify(
+        err instanceof Error ? err.message : 'Bulk update failed.',
+        'error',
+      );
+    }
+  };
+
+  const handleConfirmBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    try {
+      const res = await bulkMutation.mutateAsync({
+        ids: selectedIds,
+        action: 'delete',
+      });
+      notify(t('common.bulkToastDeleted', { count: res.affectedCount }));
+      setSelectedIds([]);
+      setBulkDeleteOpen(false);
+    } catch (err) {
+      notify(
+        err instanceof Error ? err.message : 'Bulk delete failed.',
         'error',
       );
     }
@@ -289,6 +326,36 @@ export function WorkspacesPage() {
         onPageChange={setPage}
         emptyTitle={t('workspaces.emptyTitle')}
         emptyDescription={t('workspaces.emptyDesc')}
+        selectedIds={selectedIds}
+        onSelectionChange={setSelectedIds}
+        bulkActions={
+          <>
+            <button
+              type="button"
+              disabled={bulkMutation.isPending}
+              onClick={() => void handleBulkStatus('activate')}
+              className="rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+            >
+              {t('common.bulkActivate')}
+            </button>
+            <button
+              type="button"
+              disabled={bulkMutation.isPending}
+              onClick={() => void handleBulkStatus('suspend')}
+              className="rounded-lg border border-amber-200 bg-white px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+            >
+              {t('common.bulkSuspend')}
+            </button>
+            <button
+              type="button"
+              disabled={bulkMutation.isPending}
+              onClick={() => setBulkDeleteOpen(true)}
+              className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+            >
+              {t('common.bulkDelete')}
+            </button>
+          </>
+        }
       />
 
       <WorkspaceFormModal
@@ -313,6 +380,16 @@ export function WorkspacesPage() {
         isLoading={deleteMutation.isPending}
         onConfirm={handleConfirmDelete}
         onClose={() => setDeleting(null)}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        title={t('common.bulkDeleteTitle', { count: selectedIds.length })}
+        description={t('common.bulkDeleteDesc', { count: selectedIds.length })}
+        confirmLabel={t('common.bulkDelete')}
+        isLoading={bulkMutation.isPending}
+        onConfirm={handleConfirmBulkDelete}
+        onClose={() => setBulkDeleteOpen(false)}
       />
     </div>
   );

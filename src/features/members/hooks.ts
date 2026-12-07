@@ -5,11 +5,13 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type {
+  BulkMemberInput,
   CreateMemberInput,
   MemberListQuery,
   UpdateMemberInput,
 } from '@/contracts/member';
 import {
+  bulkMembers,
   createMember,
   deleteMember,
   listMembers,
@@ -65,6 +67,17 @@ export function useDeleteMemberMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteMember(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: memberKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ['workspaces'] });
+    },
+  });
+}
+
+export function useBulkMembersMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: BulkMemberInput) => bulkMembers(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: memberKeys.all });
       void queryClient.invalidateQueries({ queryKey: ['workspaces'] });

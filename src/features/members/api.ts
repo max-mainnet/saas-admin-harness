@@ -1,8 +1,14 @@
 import { apiRequest } from '@/api/client';
-import { DeleteResponseSchema, type DeleteResponse } from '@/contracts/common';
+import {
+  BulkActionResponseSchema,
+  DeleteResponseSchema,
+  type BulkActionResponse,
+  type DeleteResponse,
+} from '@/contracts/common';
 import {
   MemberListResponseSchema,
   MemberSchema,
+  type BulkMemberInput,
   type CreateMemberInput,
   type Member,
   type MemberListQuery,
@@ -63,5 +69,15 @@ export function deleteMember(id: string): Promise<DeleteResponse> {
   return apiRequest(`/members/${id}`, {
     method: 'DELETE',
     responseSchema: DeleteResponseSchema,
+  });
+}
+
+export function bulkMembers(
+  input: BulkMemberInput,
+): Promise<BulkActionResponse> {
+  return apiRequest('/members/bulk', {
+    method: 'POST',
+    body: input,
+    responseSchema: BulkActionResponseSchema,
   });
 }

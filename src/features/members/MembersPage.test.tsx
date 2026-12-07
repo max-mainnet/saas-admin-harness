@@ -63,4 +63,27 @@ describe('MembersPage CRUD', () => {
       expect(screen.queryByText('Maya Lin-Chen')).not.toBeInTheDocument();
     });
   });
+
+  it('supports selecting multiple members and performing bulk delete', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<MembersPage />);
+
+    expect(await screen.findByText('Lucas Weber')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: /select row mem_14/i }));
+    await user.click(screen.getByRole('checkbox', { name: /select row mem_13/i }));
+
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /delete selected/i }));
+    const confirmDialog = screen.getByRole('dialog');
+    await user.click(
+      within(confirmDialog).getByRole('button', { name: /delete selected/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText('Lucas Weber')).not.toBeInTheDocument();
+      expect(screen.queryByText('Noah Patel')).not.toBeInTheDocument();
+    });
+  });
 });

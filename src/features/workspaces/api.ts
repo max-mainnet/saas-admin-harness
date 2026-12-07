@@ -1,8 +1,14 @@
 import { apiRequest } from '@/api/client';
-import { DeleteResponseSchema, type DeleteResponse } from '@/contracts/common';
+import {
+  BulkActionResponseSchema,
+  DeleteResponseSchema,
+  type BulkActionResponse,
+  type DeleteResponse,
+} from '@/contracts/common';
 import {
   WorkspaceListResponseSchema,
   WorkspaceSchema,
+  type BulkWorkspaceInput,
   type CreateWorkspaceInput,
   type UpdateWorkspaceInput,
   type Workspace,
@@ -52,5 +58,15 @@ export function deleteWorkspace(id: string): Promise<DeleteResponse> {
   return apiRequest(`/workspaces/${id}`, {
     method: 'DELETE',
     responseSchema: DeleteResponseSchema,
+  });
+}
+
+export function bulkWorkspaces(
+  input: BulkWorkspaceInput,
+): Promise<BulkActionResponse> {
+  return apiRequest('/workspaces/bulk', {
+    method: 'POST',
+    body: input,
+    responseSchema: BulkActionResponseSchema,
   });
 }

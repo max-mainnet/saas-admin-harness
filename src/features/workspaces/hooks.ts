@@ -5,11 +5,13 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type {
+  BulkWorkspaceInput,
   CreateWorkspaceInput,
   UpdateWorkspaceInput,
   WorkspaceListQuery,
 } from '@/contracts/workspace';
 import {
+  bulkWorkspaces,
   createWorkspace,
   deleteWorkspace,
   listWorkspaces,
@@ -55,6 +57,17 @@ export function useDeleteWorkspaceMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteWorkspace(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ['members'] });
+    },
+  });
+}
+
+export function useBulkWorkspacesMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: BulkWorkspaceInput) => bulkWorkspaces(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
       void queryClient.invalidateQueries({ queryKey: ['members'] });

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
   AlertCircle,
   ArrowDown,
@@ -32,6 +32,9 @@ export interface DataTableProps<T extends { id: string }> {
   onPageChange?: (page: number) => void;
   emptyTitle?: string;
   emptyDescription?: string;
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
+  bulkActions?: ReactNode;
 }
 
 export function DataTable<T extends { id: string }>({
@@ -47,15 +50,89 @@ export function DataTable<T extends { id: string }>({
   onPageChange,
   emptyTitle,
   emptyDescription,
+  selectedIds,
+  onSelectionChange,
+  bulkActions,
 }: DataTableProps<T>) {
   const { t } = useI18n();
+  const selectAllRef = useRef<HTMLInputElement>(null);
+
+  const selectable = Boolean(selectedIds && onSelectionChange);
+  const selectedSet = new Set(selectedIds ?? []);
+  const pageIds = data.map((row) => row.id);
+  const selectedOnPage = pageIds.filter((id) => selectedSet.has(id)).length;
+  const allPageSelected =
+    pageIds.length > 0 && selectedOnPage === pageIds.length;
+  const somePageSelected =
+    selectedOnPage > 0 && selectedOnPage < pageIds.length;
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = somePageSelected;
+    }
+  }, [somePageSelected]);
+
+  const handleToggleAll = () => {
+    if (!onSelectionChange) return;
+    if (allPageSelected) {
+      const next = (selectedIds ?? []).filter((id) => !pageIds.includes(id));
+      onSelectionChange(next);
+    } else {
+      const merged = Array.from(new Set([...(selectedIds ?? []), ...pageIds]));
+      onSelectionChange(merged);
+    }
+  };
+
+  const handleToggleRow = (id: string) => {
+    if (!onSelectionChange) return;
+    if (selectedSet.has(id)) {
+      onSelectionChange((selectedIds ?? []).filter((item) => item !== id));
+    } else {
+      onSelectionChange([...(selectedIds ?? []), id]);
+    }
+  };
+
+  const totalColSpan = columns.length + (selectable ? 1 : 0);
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      {selectable && selectedIds && selectedIds.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50/70 px-4 py-2.5 text-sm">
+          <div className="flex items-center gap-3">
+            <span className="font-medium text-indigo-900">
+              {t('common.selectedCount', { count: selectedIds.length })}
+            </span>
+            <button
+              type="button"
+              onClick={() => onSelectionChange?.([])}
+              className="text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
+            >
+              {t('common.clearSelection')}
+            </button>
+          </div>
+          {bulkActions && (
+            <div className="flex flex-wrap items-center gap-2">{bulkActions}</div>
+          )}
+        </div>
+      )}
+
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
           <thead className="bg-slate-50/80">
             <tr>
+              {selectable && (
+                <th scope="col" className="w-10 px-4 py-3">
+                  <input
+                    ref={selectAllRef}
+                    type="checkbox"
+                    aria-label={t('common.selectAll')}
+                    checked={allPageSelected}
+                    disabled={data.length === 0 || isLoading}
+                    onChange={handleToggleAll}
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                </th>
+              )}
               {columns.map((column) => {
                 const isSorted = Boolean(column.sortKey && sortBy === column.sortKey);
                 const alignClass =
@@ -97,6 +174,11 @@ export function DataTable<T extends { id: string }>({
             {isLoading ? (
               Array.from({ length: 5 }).map((_, rowIndex) => (
                 <tr key={`skeleton-${rowIndex}`} className="animate-pulse">
+                  {selectable && (
+                    <td className="w-10 px-4 py-3.5">
+                      <div className="h-4 w-4 rounded bg-slate-100" />
+                    </td>
+                  )}
                   {columns.map((column) => (
                     <td key={column.key} className="px-4 py-3.5">
                       <div className="h-4 w-3/4 rounded bg-slate-100" />
@@ -106,7 +188,7 @@ export function DataTable<T extends { id: string }>({
               ))
             ) : error ? (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-12 text-center">
+                <td colSpan={totalColSpan} className="px-6 py-12 text-center">
                   <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
                     <AlertCircle className="h-8 w-8 text-rose-500" />
                     <p className="font-medium text-slate-900">
@@ -127,7 +209,7 @@ export function DataTable<T extends { id: string }>({
               </tr>
             ) : data.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-12 text-center">
+                <td colSpan={totalColSpan} className="px-6 py-12 text-center">
                   <div className="mx-auto flex max-w-sm flex-col items-center gap-1.5">
                     <Inbox className="h-8 w-8 text-slate-300" />
                     <p className="font-medium text-slate-800">
@@ -140,20 +222,41 @@ export function DataTable<T extends { id: string }>({
                 </td>
               </tr>
             ) : (
-              data.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50/70">
-                  {columns.map((column) => (
-                    <td
-                      key={column.key}
-                      className={`px-4 py-3.5 whitespace-nowrap text-slate-700 ${
-                        column.align === 'right' ? 'text-right' : 'text-left'
-                      }`}
-                    >
-                      {column.render(row)}
-                    </td>
-                  ))}
-                </tr>
-              ))
+              data.map((row) => {
+                const isSelected = selectedSet.has(row.id);
+                return (
+                  <tr
+                    key={row.id}
+                    className={
+                      isSelected
+                        ? 'bg-indigo-50/40 hover:bg-indigo-50/70'
+                        : 'hover:bg-slate-50/70'
+                    }
+                  >
+                    {selectable && (
+                      <td className="w-10 px-4 py-3.5">
+                        <input
+                          type="checkbox"
+                          aria-label={t('common.selectRow', { id: row.id })}
+                          checked={isSelected}
+                          onChange={() => handleToggleRow(row.id)}
+                          className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        />
+                      </td>
+                    )}
+                    {columns.map((column) => (
+                      <td
+                        key={column.key}
+                        className={`px-4 py-3.5 whitespace-nowrap text-slate-700 ${
+                          column.align === 'right' ? 'text-right' : 'text-left'
+                        }`}
+                      >
+                        {column.render(row)}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

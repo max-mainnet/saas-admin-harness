@@ -54,3 +54,12 @@ export type MemberListQuery = z.input<typeof MemberListQuerySchema>;
 export const MemberListResponseSchema =
   createPaginatedResponseSchema(MemberSchema);
 export type MemberListResponse = z.infer<typeof MemberListResponseSchema>;
+
+export const BulkMemberActionSchema = z.enum(['activate', 'disable', 'delete']);
+export type BulkMemberAction = z.infer<typeof BulkMemberActionSchema>;
+
+export const BulkMemberInputSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1),
+  action: BulkMemberActionSchema,
+});
+export type BulkMemberInput = z.infer<typeof BulkMemberInputSchema>;

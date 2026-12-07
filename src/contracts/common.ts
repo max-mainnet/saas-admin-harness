@@ -37,3 +37,8 @@ export const DeleteResponseSchema = z.object({
   deleted: z.literal(true),
 });
 export type DeleteResponse = z.infer<typeof DeleteResponseSchema>;
+
+export const BulkActionResponseSchema = z.object({
+  affectedCount: z.number().int().min(0),
+});
+export type BulkActionResponse = z.infer<typeof BulkActionResponseSchema>;
