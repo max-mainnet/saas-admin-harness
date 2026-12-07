@@ -5,8 +5,17 @@ export const AuthUserSchema = z.object({
   name: z.string(),
   email: z.string().email(),
   role: z.enum(['super_admin', 'admin', 'member']),
+  avatarUrl: z.string().url().optional(),
 });
 export type AuthUser = z.infer<typeof AuthUserSchema>;
+
+export const GoogleLoginInputSchema = z.object({
+  email: z.string().trim().email(),
+  name: z.string().trim().min(1),
+  avatarUrl: z.string().url().optional(),
+  googleSub: z.string().min(1),
+});
+export type GoogleLoginInput = z.infer<typeof GoogleLoginInputSchema>;
 
 export const LoginInputSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address'),

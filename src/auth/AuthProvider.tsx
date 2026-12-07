@@ -11,6 +11,7 @@ import {
   AuthResponseSchema,
   SendCodeResponseSchema,
   type AuthUser,
+  type GoogleLoginInput,
   type LoginInput,
   type RegisterInput,
   type SendCodeResponse,
@@ -44,7 +45,8 @@ interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   login: (input: LoginInput) => Promise<AuthUser>;
-  loginDemo: (provider?: 'demo' | 'google' | 'github') => Promise<AuthUser>;
+  loginWithGoogle: (input: GoogleLoginInput) => Promise<AuthUser>;
+  loginDemo: (provider?: 'demo' | 'google') => Promise<AuthUser>;
   sendCode: (email: string) => Promise<SendCodeResponse>;
   register: (input: RegisterInput) => Promise<AuthUser>;
   logout: () => void;
@@ -89,12 +91,24 @@ export function AuthProvider({
     [persistSession],
   );
 
+  const loginWithGoogle = useCallback(
+    async (input: GoogleLoginInput) => {
+      const res = await apiRequest('/auth/google', {
+        method: 'POST',
+        body: input,
+        responseSchema: AuthResponseSchema,
+      });
+      persistSession({ token: res.token, user: res.user });
+      return res.user;
+    },
+    [persistSession],
+  );
+
   const loginDemo = useCallback(
-    async (provider: 'demo' | 'google' | 'github' = 'demo') => {
+    async (provider: 'demo' | 'google' = 'demo') => {
       const emailMap = {
         demo: 'admin@tenantops.io',
         google: 'elena.vance@acme.io',
-        github: 'dev.ops@tenantops.io',
       };
       return login({ email: emailMap[provider], password: 'password123' });
     },
@@ -131,12 +145,13 @@ export function AuthProvider({
       user: session?.user ?? null,
       isAuthenticated: Boolean(session?.user),
       login,
+      loginWithGoogle,
       loginDemo,
       sendCode,
       register,
       logout,
     }),
-    [session, login, loginDemo, sendCode, register, logout],
+    [session, login, loginWithGoogle, loginDemo, sendCode, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse } from 'msw';
 import {
+  GoogleLoginInputSchema,
   LoginInputSchema,
   RegisterInputSchema,
   SendCodeInputSchema,
@@ -93,6 +94,34 @@ export const handlers = [
         name: formattedName,
         email: parsed.data.email,
         role: 'super_admin' as const,
+      },
+    });
+  }),
+
+  http.post('/api/v1/auth/google', async ({ request }) => {
+    const controlErr = await applyMockControls();
+    if (controlErr) return controlErr;
+
+    const raw = await request.json();
+    const parsed = GoogleLoginInputSchema.safeParse(raw);
+    if (!parsed.success) {
+      return HttpResponse.json(
+        {
+          code: 'VALIDATION_ERROR',
+          message: parsed.error.issues[0]?.message ?? 'Invalid Google profile',
+        },
+        { status: 400 },
+      );
+    }
+
+    return HttpResponse.json({
+      token: `mock_google_jwt_${Date.now().toString(36)}`,
+      user: {
+        id: `usr_google_${parsed.data.googleSub.slice(-8)}`,
+        name: parsed.data.name,
+        email: parsed.data.email,
+        role: 'super_admin' as const,
+        avatarUrl: parsed.data.avatarUrl,
       },
     });
   }),

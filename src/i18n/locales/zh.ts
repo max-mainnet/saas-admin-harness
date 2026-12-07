@@ -122,7 +122,6 @@ export const zh: TranslationDict = {
   'auth.signingIn': '登录中...',
   'auth.orDivider': '或者',
   'auth.continueGoogle': '通过 Google 继续',
-  'auth.continueGithub': '通过 GitHub 继续',
   'auth.demoHint': '演示环境：任意有效邮箱 + 6 位以上密码即可登录',
   'auth.noAccount': '还没有账户？',
   'auth.goRegister': '立即注册',

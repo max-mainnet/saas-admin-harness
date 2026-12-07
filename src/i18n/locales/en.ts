@@ -122,7 +122,6 @@ export const en = {
   'auth.signingIn': 'Signing in...',
   'auth.orDivider': 'or',
   'auth.continueGoogle': 'Continue with Google',
-  'auth.continueGithub': 'Continue with GitHub',
   'auth.demoHint': 'Demo account: any valid email & 6+ char password',
   'auth.noAccount': "Don't have an account?",
   'auth.goRegister': 'Create one',

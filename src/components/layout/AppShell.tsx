@@ -91,12 +91,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="space-y-3 border-t border-slate-200 p-4 text-xs text-slate-500">
           {user && (
             <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
-              <div className="min-w-0">
-                <div className="truncate font-medium text-slate-900">
-                  {user.name}
-                </div>
-                <div className="truncate text-[11px] text-slate-500">
-                  {user.email}
+              <div className="flex min-w-0 items-center gap-2">
+                {user.avatarUrl && (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    referrerPolicy="no-referrer"
+                    className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
+                  />
+                )}
+                <div className="min-w-0">
+                  <div className="truncate font-medium text-slate-900">
+                    {user.name}
+                  </div>
+                  <div className="truncate text-[11px] text-slate-500">
+                    {user.email}
+                  </div>
                 </div>
               </div>
               <button
