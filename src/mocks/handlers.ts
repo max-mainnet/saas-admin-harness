@@ -1,5 +1,10 @@
 import { delay, http, HttpResponse } from 'msw';
 import {
+  LoginInputSchema,
+  RegisterInputSchema,
+  SendCodeInputSchema,
+} from '@/contracts/auth';
+import {
   CreateMemberInputSchema,
   UpdateMemberInputSchema,
   type Member,
@@ -56,6 +61,105 @@ function withLiveMemberCount(workspace: Workspace): Workspace {
 }
 
 export const handlers = [
+  // ===================== AUTH =====================
+  http.post('/api/v1/auth/login', async ({ request }) => {
+    const controlErr = await applyMockControls();
+    if (controlErr) return controlErr;
+
+    const raw = await request.json();
+    const parsed = LoginInputSchema.safeParse(raw);
+    if (!parsed.success) {
+      return HttpResponse.json(
+        {
+          code: 'VALIDATION_ERROR',
+          message: parsed.error.issues[0]?.message ?? 'Invalid credentials',
+        },
+        { status: 400 },
+      );
+    }
+
+    const displayName =
+      parsed.data.email.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Admin User';
+    const formattedName = displayName
+      .split(' ')
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+
+    return HttpResponse.json({
+      token: `mock_jwt_${Date.now().toString(36)}`,
+      user: {
+        id: 'usr_admin_01',
+        name: formattedName,
+        email: parsed.data.email,
+        role: 'super_admin' as const,
+      },
+    });
+  }),
+
+  http.post('/api/v1/auth/send-code', async ({ request }) => {
+    const controlErr = await applyMockControls();
+    if (controlErr) return controlErr;
+
+    const raw = await request.json();
+    const parsed = SendCodeInputSchema.safeParse(raw);
+    if (!parsed.success) {
+      return HttpResponse.json(
+        {
+          code: 'VALIDATION_ERROR',
+          message: parsed.error.issues[0]?.message ?? 'Invalid email address',
+        },
+        { status: 400 },
+      );
+    }
+
+    return HttpResponse.json({
+      email: parsed.data.email,
+      sent: true as const,
+      demoCode: '123456',
+    });
+  }),
+
+  http.post('/api/v1/auth/register', async ({ request }) => {
+    const controlErr = await applyMockControls();
+    if (controlErr) return controlErr;
+
+    const raw = await request.json();
+    const parsed = RegisterInputSchema.safeParse(raw);
+    if (!parsed.success) {
+      return HttpResponse.json(
+        {
+          code: 'VALIDATION_ERROR',
+          message: parsed.error.issues[0]?.message ?? 'Invalid registration data',
+        },
+        { status: 400 },
+      );
+    }
+
+    if (parsed.data.code !== '123456') {
+      return HttpResponse.json(
+        {
+          code: 'INVALID_CODE',
+          message: 'Verification code is invalid (demo code: 123456).',
+        },
+        { status: 400 },
+      );
+    }
+
+    return HttpResponse.json(
+      {
+        token: `mock_jwt_${Date.now().toString(36)}`,
+        user: {
+          id: nextId('usr'),
+          name: parsed.data.name,
+          email: parsed.data.email,
+          role: 'admin' as const,
+        },
+      },
+      { status: 201 },
+    );
+  }),
+
   // ===================== WORKSPACES =====================
   http.get('/api/v1/workspaces', async ({ request }) => {
     const controlErr = await applyMockControls();

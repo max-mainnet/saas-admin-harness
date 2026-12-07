@@ -1,9 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('end-to-end CRUD smoke test across Workspaces and Members', async ({
+test('end-to-end login and CRUD smoke test across Workspaces and Members', async ({
   page,
 }) => {
-  await page.goto('/workspaces');
+  await page.goto('/');
+
+  // Unauthenticated users land on /login
+  await expect(page).toHaveURL(/\/login/);
+  await page.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(
     page.getByRole('heading', { name: 'Workspaces' }),

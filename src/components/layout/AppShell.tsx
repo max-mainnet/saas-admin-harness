@@ -1,20 +1,24 @@
 import { useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Building2,
   FlaskConical,
   Globe,
   Layers,
+  LogOut,
   RotateCcw,
   Users,
 } from 'lucide-react';
+import { useAuth } from '@/auth/AuthProvider';
 import { useToast } from '@/components/crud/ToastProvider';
 import { useI18n } from '@/i18n/I18nProvider';
 import { mockDb } from '@/mocks/db';
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { user, logout } = useAuth();
   const { notify } = useToast();
   const { locale, setLocale, t } = useI18n();
   const isMockEnabled = import.meta.env.VITE_USE_MOCK !== 'false';
@@ -84,17 +88,44 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        <div className="border-t border-slate-200 p-4 text-xs text-slate-500">
-          <div className="font-medium text-slate-700">{t('app.apiMode')}</div>
-          <div className="mt-1 flex items-center gap-1.5">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                isMockEnabled ? 'bg-amber-500' : 'bg-emerald-500'
-              }`}
-            />
-            <span>
-              {isMockEnabled ? t('app.apiModeMock') : t('app.apiModeLive')}
-            </span>
+        <div className="space-y-3 border-t border-slate-200 p-4 text-xs text-slate-500">
+          {user && (
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
+              <div className="min-w-0">
+                <div className="truncate font-medium text-slate-900">
+                  {user.name}
+                </div>
+                <div className="truncate text-[11px] text-slate-500">
+                  {user.email}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  navigate('/login', { replace: true });
+                }}
+                aria-label={t('auth.signOut')}
+                title={t('auth.signOut')}
+                className="shrink-0 rounded-md p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          <div>
+            <div className="font-medium text-slate-700">{t('app.apiMode')}</div>
+            <div className="mt-1 flex items-center gap-1.5">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  isMockEnabled ? 'bg-amber-500' : 'bg-emerald-500'
+                }`}
+              />
+              <span>
+                {isMockEnabled ? t('app.apiModeMock') : t('app.apiModeLive')}
+              </span>
+            </div>
           </div>
         </div>
       </aside>
