@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/crud/ConfirmDialog';
 import { DataTable, type DataTableColumn } from '@/components/crud/DataTable';
@@ -39,9 +40,23 @@ export function MembersPage() {
   const { notify } = useToast();
   const { t } = useI18n();
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const workspaceId = searchParams.get('workspaceId') ?? '';
+
+  const setWorkspaceId = (nextId: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (nextId) {
+        next.set('workspaceId', nextId);
+      } else {
+        next.delete('workspaceId');
+      }
+      return next;
+    });
+  };
+
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [workspaceId, setWorkspaceId] = useState('');
   const [role, setRole] = useState<MemberRole | ''>('');
   const [status, setStatus] = useState<MemberStatus | ''>('');
   const [sortBy, setSortBy] = useState<MemberSortField>('createdAt');

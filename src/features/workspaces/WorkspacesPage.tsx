@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { ConfirmDialog } from '@/components/crud/ConfirmDialog';
 import { DataTable, type DataTableColumn } from '@/components/crud/DataTable';
 import { FilterBar } from '@/components/crud/FilterBar';
@@ -158,7 +159,17 @@ export function WorkspacesPage() {
         key: 'seatLimit',
         header: t('workspaces.colSeats'),
         sortKey: 'seatLimit',
-        render: (row) => <span className="tabular-nums">{row.seatLimit}</span>,
+        render: (row) => (
+          <Link
+            to={`/members?workspaceId=${row.id}`}
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-slate-700 tabular-nums hover:bg-slate-100 hover:text-slate-900"
+            title={t('workspaces.viewMembers')}
+          >
+            <Users className="h-3.5 w-3.5 text-slate-400" />
+            <span className="font-medium text-slate-900">{row.memberCount}</span>
+            <span className="text-slate-400">/ {row.seatLimit}</span>
+          </Link>
+        ),
       },
       {
         key: 'ownerEmail',

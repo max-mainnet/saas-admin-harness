@@ -44,6 +44,7 @@ export function useCreateMemberMutation() {
     mutationFn: (input: CreateMemberInput) => createMember(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: memberKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ['workspaces'] });
     },
   });
 }
@@ -55,6 +56,7 @@ export function useUpdateMemberMutation() {
       updateMember(id, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: memberKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ['workspaces'] });
     },
   });
 }
@@ -65,6 +67,7 @@ export function useDeleteMemberMutation() {
     mutationFn: (id: string) => deleteMember(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: memberKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ['workspaces'] });
     },
   });
 }

@@ -18,6 +18,7 @@ export const WorkspaceSchema = z.object({
   plan: WorkspacePlanSchema,
   status: WorkspaceStatusSchema,
   seatLimit: z.number().int().min(1).max(10000),
+  memberCount: z.number().int().min(0),
   ownerEmail: z.string().email(),
   createdAt: z.string(),
   updatedAt: z.string(),

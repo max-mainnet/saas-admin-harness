@@ -48,6 +48,13 @@ function nextId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
+function withLiveMemberCount(workspace: Workspace): Workspace {
+  const memberCount = mockDb
+    .getMembers()
+    .filter((m) => m.workspaceId === workspace.id).length;
+  return { ...workspace, memberCount };
+}
+
 export const handlers = [
   // ===================== WORKSPACES =====================
   http.get('/api/v1/workspaces', async ({ request }) => {
@@ -63,7 +70,7 @@ export const handlers = [
     const sortBy = url.searchParams.get('sortBy') ?? 'createdAt';
     const sortOrder = url.searchParams.get('sortOrder') === 'asc' ? 1 : -1;
 
-    let rows = [...mockDb.getWorkspaces()];
+    let rows = mockDb.getWorkspaces().map(withLiveMemberCount);
 
     if (search) {
       rows = rows.filter(
@@ -125,6 +132,7 @@ export const handlers = [
     const created: Workspace = {
       id: nextId('ws'),
       ...parsed.data,
+      memberCount: 0,
       createdAt: now,
       updatedAt: now,
     };
@@ -193,7 +201,7 @@ export const handlers = [
       mockDb.setMembers(updatedMembers);
     }
 
-    return HttpResponse.json(updated);
+    return HttpResponse.json(withLiveMemberCount(updated));
   }),
 
   http.delete('/api/v1/workspaces/:id', async ({ params }) => {
